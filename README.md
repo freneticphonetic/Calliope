@@ -1,9 +1,36 @@
-# Calliope · Local Voice 1.0
+<p align="center">
+  <img src="docs/calliope-banner.svg" alt="Calliope · Local Voice — Offline system speech for Android" width="960">
+</p>
 
-Offline Android system text-to-speech on Android. Install the APK, open Calliope,
-choose a voice, then **Save & listen**. In **Android integration**, open Android's
-speech settings and select **Calliope · Local Voice** as the preferred engine.
-Applications that use Android's TTS API can then use it without opening this UI.
+<p align="center">
+  <img alt="Version 1.0.0" src="https://img.shields.io/badge/version-1.0.0-7951a8">
+  <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-7951a8">
+  <img alt="ARM64" src="https://img.shields.io/badge/architecture-ARM64-7951a8">
+  <img alt="Offline inference" src="https://img.shields.io/badge/inference-offline-7951a8">
+</p>
+
+**A local voice for your Android device.** Calliope is a native system text-to-speech engine with on-device neural speech synthesis, configurable voices and no network permission required by the packaged app.
+
+[Getting started](#getting-started) · [Speech engines](#speech-engines) · [Building](#building) · [Validation](VALIDATION.md)
+
+## At a glance
+
+| | |
+| --- | --- |
+| Speech | Incremental Kokoro, with CPU fallback |
+| Voices | 28 original English voice IDs |
+| Integration | Android system TTS API |
+| Controls | Rate, pitch, pronunciation, phrasing and profiles |
+| Package | `dev.alex.calliope` |
+| Platform | Android 10+ · ARM64 |
+
+## Getting started
+
+1. Install a compatible Calliope APK and open the app.
+2. Choose a voice, adjust speed and pitch, then select **Save & listen**.
+3. Open **Android integration** and select **Calliope · Local Voice** in Android's speech settings.
+
+Applications using Android's TTS API can now use Calliope without opening its settings interface.
 
 ## Everyday controls
 
@@ -42,7 +69,7 @@ retried on CPU. After delivery begins, failures end the request without replayin
 spoken words. Android receives completion even on failure/cancellation paths.
 Model installations are staged, checksum-verified and published atomically with
 recovery of a previous working directory. A first installation can take appreciably
-longer than warmed speech. This build includes its model files and needs no network
+longer than warmed speech. The packaged APK includes its model files and needs no network
 permission. Android 10+ and ARM64 are required.
 
 ## Building
@@ -58,13 +85,12 @@ python3 scripts/fetch_streaming.py
 ./gradlew testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest
 ```
 
-The APK delivered with this source uses the original personal development signing
-identity. Private keystores are excluded from the source handoff. For matching
-future updates, set `CALLIOPE_KEYSTORE` to your retained keystore from the original
-0.5 private archive (standard development alias/credentials). Without that file,
-Gradle uses its ordinary local debug identity, which cannot update an installation
-signed with the retained identity. This affects developer rebuilds, not installation
-of the APK delivered here.
+Private signing keystores are not distributed with this repository. Developers with an existing signing identity may configure `CALLIOPE_KEYSTORE`; otherwise Gradle uses its local debug identity. Updates to an installed APK require a matching signing certificate.
 
-See VALIDATION.md for checks actually completed for this build and outstanding
+See [VALIDATION.md](VALIDATION.md) for checks actually completed for this build and outstanding
 phone checks.
+
+
+---
+
+<p align="center"><sub>Calliope · Local Voice &nbsp; / &nbsp; Frenetic Research</sub></p>
