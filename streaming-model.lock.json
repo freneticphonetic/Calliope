@@ -1,0 +1,8 @@
+{
+  "tasks_audio_version": "1.2.3",
+  "model_url": "https://huggingface.co/litert-community/Kokoro-82M/resolve/bf1c2405642aa310bd210205c22d3ae1abc253fb/kokoro_int8_gpu_fp16.litertlm",
+  "model_size": 294750530,
+  "model_sha256": "1ef178b127ec48c737daf17eabb4cea5f6b3ffbc510aced270fe5c267bbeac52",
+  "tasks_audio_aar_sha256": "745809088d3f3c1ab714731dc9eed8b44b9310f25cbb9e67eebb2107403b7575",
+  "model_revision": "bf1c2405642aa310bd210205c22d3ae1abc253fb"
+}

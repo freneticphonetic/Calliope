@@ -1,0 +1,13 @@
+.gradle/
+local.properties
+**/build/
+app/src/main/assets/voice/
+app/src/main/assets/matcha/
+app/src/main/assets/streaming/
+*.keystore
+*.jks
+*.p12
+.env
+HEADLESS-CLASSPATH.json
+verification/
+historical-validation/
