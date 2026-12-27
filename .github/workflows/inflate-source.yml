@@ -1,0 +1,57 @@
+name: Inflate Calliope source
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/inflate-source.yml'
+permissions:
+  contents: write
+concurrency:
+  group: inflate-source
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Reassemble and safely extract source
+        shell: bash
+        run: |
+          set -euo pipefail
+          prefix=Calliope-TTS-Source-1.0-public.zip
+          if [[ ! -f "$prefix.part00" && ! -f "$prefix.part01" ]]; then
+            echo "Archive already imported or absent"
+            exit 0
+          fi
+          cat "$prefix.part00" "$prefix.part01" > "$RUNNER_TEMP/source.zip"
+          python3 - <<'PY'
+          import os, pathlib, zipfile, stat, shutil
+          root = pathlib.Path.cwd()
+          temp = pathlib.Path(os.environ["RUNNER_TEMP"]) / "source"
+          with zipfile.ZipFile(pathlib.Path(os.environ["RUNNER_TEMP"]) / "source.zip") as z:
+              assert z.testzip() is None, "CRC failure"
+              for i in z.infolist():
+                  p = pathlib.PurePosixPath(i.filename)
+                  if p.is_absolute() or ".." in p.parts or ".git" in p.parts or ".github" in p.parts or stat.S_ISLNK(i.external_attr >> 16):
+                      raise ValueError("Unsafe archive entry: " + i.filename)
+              z.extractall(temp)
+          entries = list(temp.iterdir())
+          src = entries[0] if len(entries) == 1 and entries[0].is_dir() else temp
+          for p in src.iterdir():
+              target = root / p.name
+              if p.is_dir():
+                  shutil.copytree(p, target, dirs_exist_ok=True)
+              else:
+                  shutil.copy2(p, target)
+          if (root / "gradlew").exists():
+              (root / "gradlew").chmod(0o755)
+          PY
+          git add -A
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --cached --quiet; then
+            git commit -m "Import Calliope 1.0.0 source archive"
+            git push origin HEAD:main
+          fi
